@@ -1,0 +1,117 @@
+{
+  "checkedAt": "2026-12-30T04:18:19.702Z",
+  "baseURL": "http://localhost",
+  "checks": [
+    {
+      "name": "最终在册学生数恢复为190",
+      "ok": true,
+      "detail": "190"
+    },
+    {
+      "name": "最终课程23、教学班52、已发布39",
+      "ok": true,
+      "detail": "23/52/39"
+    },
+    {
+      "name": "最终已录入成绩恢复1118、平均79.65、及格率96.3",
+      "ok": true,
+      "detail": "1118/79.65/96.3"
+    },
+    {
+      "name": "专业中文名称正确",
+      "ok": true,
+      "detail": "计算机科学与技术|软件工程|数据科学与大数据技术|人工智能|网络空间安全|电子信息工程"
+    },
+    {
+      "name": "T1001的7个教学班权重全部恢复默认40/60",
+      "ok": true,
+      "detail": "41:DRAFT:40/60 37:DRAFT:40/60 20:PUBLISHED:40/60 16:PUBLISHED:40/60 13:PUBLISHED:40/60 5:PUBLISHED:40/60 1:PUBLISHED:40/60"
+    },
+    {
+      "name": "程序设计基础CS101恢复为DRAFT、默认40/60",
+      "ok": true,
+      "detail": "37:DRAFT:40/60"
+    },
+    {
+      "name": "最终浏览器中CS101显示已生效40%/60%、共46条选课记录",
+      "ok": true,
+      "detail": "40/60, rows=46, 当前考核比例已生效：平时 40% · 期末 60% 可在表头直接修改两项比例，两项合计须为 100%；调整后需点击“应用比例”完成重算，未应用的修改不能保存成绩或发布。 应用比例"
+    },
+    {
+      "name": "最终浏览器首行是徐可馨已保存83/68且按默认40/60为74.0、绩点2.3",
+      "ok": true,
+      "detail": "01 可馨 徐可馨 2026010401 计科2601班 74.0 2.3中等 保存 inputs=83,68"
+    },
+    {
+      "name": "最终只读验收页面无脚本/控制台/错误HTTP",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "errors": [],
+  "admin": {
+    "students": 190,
+    "teachers": 12,
+    "courses": 23,
+    "offerings": 52,
+    "publishedOfferings": 39,
+    "gradedCount": 1118,
+    "averageScore": 79.65,
+    "passRate": 96.3
+  },
+  "teacherOfferings": [
+    {
+      "id": 41,
+      "course": "数据结构",
+      "status": "DRAFT",
+      "usualWeight": 40,
+      "examWeight": 60
+    },
+    {
+      "id": 37,
+      "course": "程序设计基础",
+      "status": "DRAFT",
+      "usualWeight": 40,
+      "examWeight": 60
+    },
+    {
+      "id": 20,
+      "course": "数据结构",
+      "status": "PUBLISHED",
+      "usualWeight": 40,
+      "examWeight": 60
+    },
+    {
+      "id": 16,
+      "course": "程序设计基础",
+      "status": "PUBLISHED",
+      "usualWeight": 40,
+      "examWeight": 60
+    },
+    {
+      "id": 13,
+      "course": "数据结构",
+      "status": "PUBLISHED",
+      "usualWeight": 40,
+      "examWeight": 60
+    },
+    {
+      "id": 5,
+      "course": "数据结构",
+      "status": "PUBLISHED",
+      "usualWeight": 40,
+      "examWeight": 60
+    },
+    {
+      "id": 1,
+      "course": "程序设计基础",
+      "status": "PUBLISHED",
+      "usualWeight": 40,
+      "examWeight": 60
+    }
+  ],
+  "screenshot": "10-最终交付干净数据-默认40-60.png",
+  "domFirstRow": "01 可馨 徐可馨 2026010401 计科2601班 74.0 2.3中等 保存",
+  "noBrowserErrors": true,
+  "passed": true
+}

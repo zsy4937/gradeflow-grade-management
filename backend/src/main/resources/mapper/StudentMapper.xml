@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhiji.gradeflow.mapper.StudentMapper">
+    <sql id="rowSelect">
+        SELECT s.id, s.user_id, s.student_no, s.name, s.gender, s.class_id,
+               cg.name AS class_name, m.id AS major_id, m.name AS major_name, s.enrollment_year,
+               s.phone, s.email, s.status, u.enabled, s.created_at
+        FROM student s
+        JOIN sys_user u ON u.id = s.user_id
+        JOIN class_group cg ON cg.id = s.class_id
+        JOIN major m ON m.id = cg.major_id
+    </sql>
+
+    <sql id="pageWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (s.student_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR s.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR s.phone LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="classId != null">AND s.class_id = #{classId}</if>
+            <if test="status != null and status != ''">AND s.status = #{status}</if>
+        </where>
+    </sql>
+
+    <select id="findPage" resultType="com.zhiji.gradeflow.vo.StudentRow">
+        <include refid="rowSelect"/>
+        <include refid="pageWhere"/>
+        ORDER BY s.id DESC LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM student s
+        JOIN class_group cg ON cg.id = s.class_id
+        JOIN major m ON m.id = cg.major_id
+        <include refid="pageWhere"/>
+    </select>
+
+    <select id="findRowById" resultType="com.zhiji.gradeflow.vo.StudentRow">
+        <include refid="rowSelect"/> WHERE s.id = #{id}
+    </select>
+
+    <select id="findRowByUserId" resultType="com.zhiji.gradeflow.vo.StudentRow">
+        <include refid="rowSelect"/> WHERE s.user_id = #{userId}
+    </select>
+
+    <select id="findById" resultType="com.zhiji.gradeflow.entity.Student">
+        SELECT * FROM student WHERE id = #{id}
+    </select>
+
+    <select id="findByUserId" resultType="com.zhiji.gradeflow.entity.Student">
+        SELECT * FROM student WHERE user_id = #{userId}
+    </select>
+
+    <select id="findByStudentNo" resultType="com.zhiji.gradeflow.entity.Student">
+        SELECT * FROM student WHERE student_no = #{studentNo}
+    </select>
+
+    <select id="findPending" resultType="com.zhiji.gradeflow.vo.StudentRow">
+        <include refid="rowSelect"/> WHERE s.status = 'PENDING' ORDER BY s.created_at DESC, s.id DESC LIMIT #{limit}
+    </select>
+
+    <select id="findActiveIdsByClass" resultType="long">
+        SELECT id FROM student WHERE class_id = #{classId} AND status = 'ACTIVE' ORDER BY id
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO student (user_id, student_no, name, gender, class_id, enrollment_year, phone, email, status, created_at, updated_at)
+        VALUES (#{userId}, #{studentNo}, #{name}, #{gender}, #{classId}, #{enrollmentYear}, #{phone}, #{email}, #{status}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    </insert>
+
+    <update id="update">
+        UPDATE student SET student_no = #{studentNo}, name = #{name}, gender = #{gender}, class_id = #{classId},
+            enrollment_year = #{enrollmentYear}, phone = #{phone}, email = #{email}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE student SET status = #{status}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <update id="updateContact">
+        UPDATE student SET name = #{name}, phone = #{phone}, email = #{email}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+</mapper>

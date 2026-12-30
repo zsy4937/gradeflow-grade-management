@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhiji.gradeflow.mapper.AuditLogMapper">
+    <sql id="auditFrom">
+        FROM grade_audit_log l
+        JOIN offering o ON o.id = l.offering_id
+        JOIN course c ON c.id = o.course_id
+        JOIN sys_user op ON op.id = l.operator_id
+        LEFT JOIN grades g ON g.id = l.grade_id
+        LEFT JOIN enrollment e ON e.id = g.enrollment_id
+        LEFT JOIN student st ON st.id = e.student_id
+    </sql>
+
+    <sql id="auditColumns">
+        l.id, l.offering_id, c.name AS course_name, o.name AS offering_name, l.grade_id,
+        st.student_no, st.name AS student_name, l.action, l.old_score, l.new_score,
+        l.reason, op.real_name AS operator_name, l.created_at
+    </sql>
+
+    <sql id="pageWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR o.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR st.student_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR st.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR l.reason LIKE CONCAT('%', #{keyword}, '%')
+                     OR op.real_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="action != null and action != ''">AND l.action = #{action}</if>
+        </where>
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO grade_audit_log (grade_id, offering_id, action, old_score, new_score, reason, operator_id, created_at)
+        VALUES (#{gradeId}, #{offeringId}, #{action}, #{oldScore}, #{newScore}, #{reason}, #{operatorId}, CURRENT_TIMESTAMP)
+    </insert>
+
+    <select id="findLogsByOfferingId" resultType="com.zhiji.gradeflow.vo.AuditLogRow">
+        SELECT <include refid="auditColumns"/>
+        <include refid="auditFrom"/>
+        WHERE l.offering_id = #{offeringId}
+        ORDER BY l.created_at DESC, l.id DESC
+    </select>
+
+    <select id="findRecentLogs" resultType="com.zhiji.gradeflow.vo.AuditLogRow">
+        SELECT <include refid="auditColumns"/>
+        <include refid="auditFrom"/>
+        ORDER BY l.created_at DESC, l.id DESC LIMIT #{limit}
+    </select>
+
+    <select id="findPage" resultType="com.zhiji.gradeflow.vo.AuditLogRow">
+        SELECT <include refid="auditColumns"/>
+        <include refid="auditFrom"/>
+        <include refid="pageWhere"/>
+        ORDER BY l.id DESC LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*) <include refid="auditFrom"/>
+        <include refid="pageWhere"/>
+    </select>
+</mapper>

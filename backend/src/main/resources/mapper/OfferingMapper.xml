@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhiji.gradeflow.mapper.OfferingMapper">
+    <sql id="rowSelect">
+        SELECT o.id, o.code, o.name, o.course_id, c.code AS course_code, c.name AS course_name,
+               c.credit, c.category, o.teacher_id, t.name AS teacher_name, o.semester_id,
+               s.name AS semester_name, o.status, o.usual_weight, o.exam_weight, o.updated_at,
+               (SELECT GROUP_CONCAT(DISTINCT cg.name ORDER BY cg.name SEPARATOR '、')
+                FROM offering_class oc JOIN class_group cg ON cg.id = oc.class_id
+                WHERE oc.offering_id = o.id) AS class_names,
+               (SELECT COUNT(*) FROM enrollment e WHERE e.offering_id = o.id) AS enrolled_count,
+               (SELECT COUNT(*) FROM enrollment e JOIN grades g ON g.enrollment_id = e.id
+                WHERE e.offering_id = o.id) AS graded_count
+        FROM offering o
+        JOIN course c ON c.id = o.course_id
+        JOIN teacher t ON t.id = o.teacher_id
+        JOIN semester s ON s.id = o.semester_id
+    </sql>
+
+    <sql id="rowWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (o.code LIKE CONCAT('%', #{keyword}, '%')
+                     OR o.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.code LIKE CONCAT('%', #{keyword}, '%')
+                     OR t.name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="semesterId != null">AND o.semester_id = #{semesterId}</if>
+            <if test="teacherId != null">AND o.teacher_id = #{teacherId}</if>
+            <if test="status != null and status != ''">AND o.status = #{status}</if>
+        </where>
+    </sql>
+
+    <select id="findRows" resultType="com.zhiji.gradeflow.vo.OfferingRow">
+        <include refid="rowSelect"/>
+        <include refid="rowWhere"/>
+        ORDER BY s.is_current DESC, s.start_date DESC, o.id DESC LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="countRows" resultType="long">
+        SELECT COUNT(*) FROM offering o
+        JOIN course c ON c.id = o.course_id
+        JOIN teacher t ON t.id = o.teacher_id
+        JOIN semester s ON s.id = o.semester_id
+        <include refid="rowWhere"/>
+    </select>
+
+    <select id="findRowById" resultType="com.zhiji.gradeflow.vo.OfferingRow">
+        <include refid="rowSelect"/> WHERE o.id = #{id}
+    </select>
+
+    <select id="findById" resultType="com.zhiji.gradeflow.entity.Offering">
+        SELECT * FROM offering WHERE id = #{id}
+    </select>
+
+    <select id="findByCode" resultType="com.zhiji.gradeflow.entity.Offering">
+        SELECT * FROM offering WHERE code = #{code}
+    </select>
+
+    <select id="findDraftIdsByClass" resultType="long">
+        SELECT o.id FROM offering o JOIN offering_class oc ON oc.offering_id = o.id
+        WHERE oc.class_id = #{classId} AND o.status = 'DRAFT'
+        ORDER BY o.id
+    </select>
+
+    <select id="countOfferingsByClass" resultType="long">
+        SELECT COUNT(*) FROM offering_class WHERE class_id = #{classId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO offering (code, name, course_id, teacher_id, semester_id, status, created_at, updated_at)
+        VALUES (#{code}, #{name}, #{courseId}, #{teacherId}, #{semesterId}, #{status}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    </insert>
+
+    <update id="update">
+        UPDATE offering SET code = #{code}, name = #{name}, course_id = #{courseId}, teacher_id = #{teacherId},
+            semester_id = #{semesterId}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">DELETE FROM offering WHERE id = #{id}</delete>
+
+    <update id="updateStatus">
+        UPDATE offering SET status = #{status}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <update id="updateWeights">
+        UPDATE offering SET usual_weight = #{usualWeight}, exam_weight = #{examWeight},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND status = 'DRAFT'
+    </update>
+
+    <select id="findClassIds" resultType="long">
+        SELECT class_id FROM offering_class WHERE offering_id = #{offeringId} ORDER BY class_id
+    </select>
+
+    <delete id="deleteOfferingClasses">
+        DELETE FROM offering_class WHERE offering_id = #{offeringId}
+    </delete>
+
+    <insert id="insertOfferingClass">
+        INSERT INTO offering_class (offering_id, class_id) VALUES (#{offeringId}, #{classId})
+    </insert>
+</mapper>

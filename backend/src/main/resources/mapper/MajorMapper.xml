@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhiji.gradeflow.mapper.MajorMapper">
+    <sql id="rowSelect">
+        SELECT m.id, m.code, m.name, m.duration_years, m.created_at,
+               (SELECT COUNT(*) FROM class_group cg WHERE cg.major_id = m.id) AS class_count,
+               (SELECT COUNT(*) FROM student s JOIN class_group cg2 ON cg2.id = s.class_id
+                WHERE cg2.major_id = m.id AND s.status = 'ACTIVE') AS student_count
+        FROM major m
+    </sql>
+
+    <select id="findAll" resultType="com.zhiji.gradeflow.vo.MajorRow">
+        <include refid="rowSelect"/>
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (m.name LIKE CONCAT('%', #{keyword}, '%') OR m.code LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY m.id
+    </select>
+
+    <select id="findRowById" resultType="com.zhiji.gradeflow.vo.MajorRow">
+        <include refid="rowSelect"/> WHERE m.id = #{id}
+    </select>
+
+    <select id="findById" resultType="com.zhiji.gradeflow.entity.Major">
+        SELECT * FROM major WHERE id = #{id}
+    </select>
+
+    <select id="findByCode" resultType="com.zhiji.gradeflow.entity.Major">
+        SELECT * FROM major WHERE code = #{code}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO major (code, name, duration_years, created_at) VALUES (#{code}, #{name}, #{durationYears}, CURRENT_TIMESTAMP)
+    </insert>
+
+    <update id="update">
+        UPDATE major SET code = #{code}, name = #{name}, duration_years = #{durationYears} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">DELETE FROM major WHERE id = #{id}</delete>
+
+    <select id="countClasses" resultType="long">
+        SELECT COUNT(*) FROM class_group WHERE major_id = #{id}
+    </select>
+
+    <select id="countStudents" resultType="long">
+        SELECT COUNT(*) FROM student s JOIN class_group cg ON cg.id = s.class_id
+        WHERE cg.major_id = #{id}
+    </select>
+</mapper>

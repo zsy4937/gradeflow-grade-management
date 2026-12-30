@@ -1,0 +1,65 @@
+name: gradeflow
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      # 初始化脚本含中文；显式指定 UTF-8 locale，避免 mysql 客户端退回 latin1。
+      LANG: C.UTF-8
+      MYSQL_DATABASE: gradeflow
+      MYSQL_USER: gradeflow
+      MYSQL_PASSWORD: ${DB_PASSWORD:-Gradeflow_Demo_2026}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Root_Demo_Change_2026}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - gradeflow_mysql_data:/var/lib/mysql
+      # 仅在数据卷首次初始化（空库）时按文件名字典序执行。
+      - ./backend/src/main/resources/db/mysql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/src/main/resources/db/data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks: [gradeflow_net]
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://mysql:3306/gradeflow?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: gradeflow
+      DB_PASSWORD: ${DB_PASSWORD:-Gradeflow_Demo_2026}
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-gradeflow-demo-secret-change-me-in-production-2026-0123456789abcdef}
+      APP_JWT_TTL_HOURS: ${APP_JWT_TTL_HOURS:-12}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    expose: ["8080"]
+    networks: [gradeflow_net]
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "${WEB_PORT:-80}:80"
+    networks: [gradeflow_net]
+
+volumes:
+  gradeflow_mysql_data:
+
+networks:
+  gradeflow_net:
+    driver: bridge

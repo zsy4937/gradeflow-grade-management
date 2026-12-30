@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://mysql:3306/gradeflow?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USERNAME:gradeflow}
+    password: ${DB_PASSWORD:gradeflow_change_me}
+  sql:
+    init:
+      mode: never
+
+logging:
+  level:
+    root: INFO
+    com.zhiji.gradeflow: INFO

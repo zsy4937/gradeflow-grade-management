@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhiji.gradeflow.mapper.DashboardMapper">
+    <select id="countStudents" resultType="long">
+        SELECT COUNT(*) FROM student WHERE status = 'ACTIVE'
+    </select>
+
+    <select id="countTeachers" resultType="long">
+        SELECT COUNT(*) FROM teacher WHERE status = 'ACTIVE'
+    </select>
+
+    <select id="countMajors" resultType="long">
+        SELECT COUNT(*) FROM major
+    </select>
+
+    <select id="countClasses" resultType="long">
+        SELECT COUNT(*) FROM class_group
+    </select>
+
+    <select id="countCourses" resultType="long">
+        SELECT COUNT(*) FROM course
+    </select>
+
+    <select id="countOfferings" resultType="long">
+        SELECT COUNT(*) FROM offering
+    </select>
+
+    <select id="countPublishedOfferings" resultType="long">
+        SELECT COUNT(*) FROM offering WHERE status = 'PUBLISHED'
+    </select>
+
+    <select id="countPendingStudents" resultType="long">
+        SELECT COUNT(*) FROM student WHERE status = 'PENDING'
+    </select>
+
+    <select id="countPublishedGrades" resultType="long">
+        SELECT COUNT(*) FROM grades g
+        JOIN enrollment e ON e.id = g.enrollment_id
+        JOIN offering o ON o.id = e.offering_id
+        WHERE o.status = 'PUBLISHED' AND g.total_score IS NOT NULL
+    </select>
+
+    <select id="publishedAverage" resultType="java.math.BigDecimal">
+        SELECT ROUND(AVG(g.total_score), 2) FROM grades g
+        JOIN enrollment e ON e.id = g.enrollment_id
+        JOIN offering o ON o.id = e.offering_id
+        WHERE o.status = 'PUBLISHED' AND g.total_score IS NOT NULL
+    </select>
+
+    <select id="publishedDistribution" resultType="com.zhiji.gradeflow.vo.DistributionRow">
+        SELECT CASE WHEN g.total_score &gt;= 90 THEN '90-100'
+                    WHEN g.total_score &gt;= 80 THEN '80-89'
+                    WHEN g.total_score &gt;= 70 THEN '70-79'
+                    WHEN g.total_score &gt;= 60 THEN '60-69'
+                    ELSE '60分以下' END AS label,
+               COUNT(*) AS `value`
+        FROM grades g
+        JOIN enrollment e ON e.id = g.enrollment_id
+        JOIN offering o ON o.id = e.offering_id
+        WHERE o.status = 'PUBLISHED' AND g.total_score IS NOT NULL
+        GROUP BY CASE WHEN g.total_score &gt;= 90 THEN '90-100'
+                      WHEN g.total_score &gt;= 80 THEN '80-89'
+                      WHEN g.total_score &gt;= 70 THEN '70-79'
+                      WHEN g.total_score &gt;= 60 THEN '60-69'
+                      ELSE '60分以下' END
+    </select>
+
+    <select id="majorStats" resultType="com.zhiji.gradeflow.vo.MajorStatRow">
+        SELECT m.name AS major_name,
+               COUNT(DISTINCT s.id) AS student_count,
+               ROUND(AVG(pg.total_score), 2) AS avg_score,
+               ROUND(AVG(pg.pass_flag), 2) AS pass_rate
+        FROM major m
+        LEFT JOIN class_group cg ON cg.major_id = m.id
+        LEFT JOIN student s ON s.class_id = cg.id AND s.status = 'ACTIVE'
+        LEFT JOIN (
+            SELECT e.student_id, g.total_score,
+                   CASE WHEN g.total_score &gt;= 60 THEN 100.0 ELSE 0.0 END AS pass_flag
+            FROM enrollment e
+            JOIN grades g ON g.enrollment_id = e.id
+            JOIN offering o ON o.id = e.offering_id
+            WHERE o.status = 'PUBLISHED' AND g.total_score IS NOT NULL
+        ) pg ON pg.student_id = s.id
+        GROUP BY m.id, m.name
+        ORDER BY m.id
+    </select>
+</mapper>

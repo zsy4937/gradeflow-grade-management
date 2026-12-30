@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhiji.gradeflow.mapper.SemesterMapper">
+    <resultMap id="semesterMap" type="com.zhiji.gradeflow.entity.Semester">
+        <id property="id" column="id"/>
+        <result property="current" column="is_current"/>
+    </resultMap>
+
+    <sql id="columns">id, name, start_date, end_date, is_current, created_at</sql>
+
+    <select id="findAll" resultMap="semesterMap">
+        SELECT <include refid="columns"/> FROM semester ORDER BY is_current DESC, start_date DESC, id DESC
+    </select>
+
+    <select id="findById" resultMap="semesterMap">
+        SELECT <include refid="columns"/> FROM semester WHERE id = #{id}
+    </select>
+
+    <select id="findCurrent" resultMap="semesterMap">
+        SELECT <include refid="columns"/> FROM semester WHERE is_current = TRUE ORDER BY start_date DESC, id DESC LIMIT 1
+    </select>
+
+    <select id="findByName" resultMap="semesterMap">
+        SELECT <include refid="columns"/> FROM semester WHERE name = #{name}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO semester (name, start_date, end_date, is_current, created_at)
+        VALUES (#{name}, #{startDate}, #{endDate}, #{current}, CURRENT_TIMESTAMP)
+    </insert>
+
+    <update id="update">
+        UPDATE semester SET name = #{name}, start_date = #{startDate}, end_date = #{endDate}, is_current = #{current} WHERE id = #{id}
+    </update>
+
+    <update id="clearCurrent">UPDATE semester SET is_current = FALSE WHERE is_current = TRUE</update>
+
+    <delete id="deleteById">DELETE FROM semester WHERE id = #{id}</delete>
+
+    <select id="countOfferings" resultType="long">
+        SELECT COUNT(*) FROM offering WHERE semester_id = #{id}
+    </select>
+</mapper>

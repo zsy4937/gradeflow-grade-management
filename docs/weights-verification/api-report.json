@@ -1,0 +1,134 @@
+{
+  "verifiedAt": "2026-12-30T02:03:55.276002+00:00",
+  "baseURL": "http://localhost",
+  "database": "MySQL 8.4 in Docker",
+  "offering": {
+    "id": 37,
+    "courseName": "程序设计基础",
+    "status": "DRAFT",
+    "students": 46
+  },
+  "invalidCasesRejectedWithoutMutation": [
+    {
+      "case": "sum_not_100",
+      "http": 400,
+      "message": "平时与期末成绩比例之和必须为100%"
+    },
+    {
+      "case": "negative",
+      "http": 400,
+      "message": "平时成绩比例须在0到100之间"
+    },
+    {
+      "case": "over_100",
+      "http": 400,
+      "message": "期末成绩比例须在0到100之间"
+    },
+    {
+      "case": "too_many_decimals",
+      "http": 400,
+      "message": "期末成绩比例最多保留两位小数"
+    },
+    {
+      "case": "missing_exam",
+      "http": 400,
+      "message": "请输入期末成绩比例"
+    },
+    {
+      "case": "published_locked",
+      "http": 400,
+      "message": "成绩单已发布并锁定，不能调整考核比例；如需调整请联系教务管理员解锁"
+    },
+    {
+      "case": "other_teacher_not_owner",
+      "http": 403,
+      "message": "只能查看和录入本人负责的教学班成绩"
+    },
+    {
+      "case": "missing_offering",
+      "http": 404,
+      "message": "教学班不存在或已被移除"
+    }
+  ],
+  "temporaryWeights": {
+    "usual": 30,
+    "exam": 70,
+    "changedTotal": 45,
+    "changedGradePoint": 21,
+    "changedLevel": 5,
+    "stats": {
+      "total": 46,
+      "graded": 46,
+      "pending": 0,
+      "average": 79.49,
+      "highest": 100.0,
+      "lowest": 56.1,
+      "passRate": 97.8,
+      "distribution": [
+        {
+          "label": "优秀",
+          "value": 5
+        },
+        {
+          "label": "良好",
+          "value": 17
+        },
+        {
+          "label": "中等",
+          "value": 18
+        },
+        {
+          "label": "及格",
+          "value": 5
+        },
+        {
+          "label": "不及格",
+          "value": 1
+        }
+      ]
+    },
+    "examples": [
+      {
+        "studentNo": "2026010401",
+        "usual": 83.0,
+        "exam": 68.0,
+        "before": 74.0,
+        "after": 72.5,
+        "beforePoint": 2.3,
+        "afterPoint": 2.3
+      },
+      {
+        "studentNo": "2026010402",
+        "usual": 100.0,
+        "exam": 78.0,
+        "before": 86.8,
+        "after": 84.6,
+        "beforePoint": 3.7,
+        "afterPoint": 3.3
+      },
+      {
+        "studentNo": "2026010403",
+        "usual": 82.0,
+        "exam": 66.0,
+        "before": 72.4,
+        "after": 70.8,
+        "beforePoint": 2.3,
+        "afterPoint": 2.0
+      }
+    ]
+  },
+  "restoredWeights": {
+    "usual": 40,
+    "exam": 60,
+    "all46RawAndDerivedScoresMatchBaseline": true
+  },
+  "audit": {
+    "action": "WEIGHT",
+    "recordsForOffering": 2,
+    "reasons": [
+      "考核比例由 平时30% / 期末70% 调整为 平时40% / 期末60%；已按新比例重新核算 46 份成绩，其中 45 份总评或绩点变化。",
+      "考核比例由 平时40% / 期末60% 调整为 平时30% / 期末70%；已按新比例重新核算 46 份成绩，其中 45 份总评或绩点变化。"
+    ]
+  },
+  "passed": true
+}

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhiji.gradeflow.mapper.GradeMapper">
+    <sql id="gradeRowSelect">
+        SELECT e.id AS enrollment_id, s.id AS student_id, s.student_no, s.name AS student_name,
+               s.class_id, cg.name AS class_name, g.id AS grade_id, g.usual_score, g.exam_score,
+               g.total_score, g.grade_point, g.updated_at,
+               CASE WHEN g.total_score IS NULL THEN '未录入'
+                    WHEN g.total_score &gt;= 90 THEN '优秀'
+                    WHEN g.total_score &gt;= 80 THEN '良好'
+                    WHEN g.total_score &gt;= 70 THEN '中等'
+                    WHEN g.total_score &gt;= 60 THEN '及格'
+                    ELSE '不及格' END AS level
+        FROM enrollment e
+        JOIN student s ON s.id = e.student_id
+        JOIN class_group cg ON cg.id = s.class_id
+        LEFT JOIN grades g ON g.enrollment_id = e.id
+    </sql>
+
+    <select id="findById" resultType="com.zhiji.gradeflow.entity.Grade">
+        SELECT * FROM grades WHERE id = #{id}
+    </select>
+
+    <select id="findByEnrollmentId" resultType="com.zhiji.gradeflow.entity.Grade">
+        SELECT * FROM grades WHERE enrollment_id = #{enrollmentId}
+    </select>
+
+    <select id="findRowByEnrollmentId" resultType="com.zhiji.gradeflow.vo.GradeRow">
+        <include refid="gradeRowSelect"/> WHERE e.id = #{enrollmentId}
+    </select>
+
+    <select id="findRowsByOfferingId" resultType="com.zhiji.gradeflow.vo.GradeRow">
+        <include refid="gradeRowSelect"/>
+        WHERE e.offering_id = #{offeringId}
+        ORDER BY s.student_no
+    </select>
+
+    <select id="findPublishedByStudent" resultType="com.zhiji.gradeflow.vo.StudentGradeView">
+        SELECT c.code AS course_code, c.name AS course_name, c.credit, c.category,
+               t.name AS teacher_name, o.semester_id, s.name AS semester_name,
+               g.usual_score, g.exam_score, g.total_score, g.grade_point,
+               CASE WHEN g.total_score &gt;= 90 THEN '优秀'
+                    WHEN g.total_score &gt;= 80 THEN '良好'
+                    WHEN g.total_score &gt;= 70 THEN '中等'
+                    WHEN g.total_score &gt;= 60 THEN '及格'
+                    ELSE '不及格' END AS level,
+               g.updated_at
+        FROM student st
+        JOIN enrollment e ON e.student_id = st.id
+        JOIN offering o ON o.id = e.offering_id
+        JOIN semester s ON s.id = o.semester_id
+        JOIN course c ON c.id = o.course_id
+        JOIN teacher t ON t.id = o.teacher_id
+        JOIN grades g ON g.enrollment_id = e.id
+        WHERE st.user_id = #{userId} AND o.status = 'PUBLISHED'
+        <if test="semesterId != null">AND o.semester_id = #{semesterId}</if>
+        ORDER BY s.start_date DESC, c.code
+    </select>
+
+    <select id="countByOfferingId" resultType="int">
+        SELECT COUNT(*) FROM grades g JOIN enrollment e ON e.id = g.enrollment_id
+        WHERE e.offering_id = #{offeringId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO grades (enrollment_id, usual_score, exam_score, total_score, grade_point, entered_by, entered_at, updated_at)
+        VALUES (#{enrollmentId}, #{usualScore}, #{examScore}, #{totalScore}, #{gradePoint}, #{enteredBy}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    </insert>
+
+    <update id="update">
+        UPDATE grades SET usual_score = #{usualScore}, exam_score = #{examScore}, total_score = #{totalScore},
+            grade_point = #{gradePoint}, entered_by = #{enteredBy}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <!-- 权重调整只改变由原始分推导出的总评/绩点，不改变录入人与原始成绩。 -->
+    <update id="updateComputed">
+        UPDATE grades SET total_score = #{totalScore}, grade_point = #{gradePoint}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+</mapper>

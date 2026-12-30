@@ -1,0 +1,29 @@
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local tools / runtime data
+.tools/
+.runtime/
+*.log
+
+# Build output and dependencies
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Local environment and secrets
+.env
+backend/.env
+application-local.yml
+
+# Test artifacts
+test-results/
+playwright-report/
+*.tmp
+
+# Packaged submission (generated artifacts, not source control)
+deliverables/

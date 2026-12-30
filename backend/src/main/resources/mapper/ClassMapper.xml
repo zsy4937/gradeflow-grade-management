@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhiji.gradeflow.mapper.ClassMapper">
+    <sql id="rowSelect">
+        SELECT cg.id, cg.major_id, m.name AS major_name, cg.name, cg.grade_year, cg.created_at,
+               (SELECT COUNT(*) FROM student s WHERE s.class_id = cg.id AND s.status = 'ACTIVE') AS student_count
+        FROM class_group cg JOIN major m ON m.id = cg.major_id
+    </sql>
+
+    <select id="findAll" resultType="com.zhiji.gradeflow.vo.ClassRow">
+        <include refid="rowSelect"/>
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (cg.name LIKE CONCAT('%', #{keyword}, '%') OR m.name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="majorId != null">AND cg.major_id = #{majorId}</if>
+        </where>
+        ORDER BY cg.grade_year DESC, cg.id DESC
+    </select>
+
+    <select id="findAllOptions" resultType="com.zhiji.gradeflow.vo.ClassOption">
+        SELECT cg.id, cg.name, m.name AS major_name, cg.grade_year
+        FROM class_group cg JOIN major m ON m.id = cg.major_id
+        ORDER BY m.id, cg.grade_year DESC, cg.name
+    </select>
+
+    <select id="findRowById" resultType="com.zhiji.gradeflow.vo.ClassRow">
+        <include refid="rowSelect"/> WHERE cg.id = #{id}
+    </select>
+
+    <select id="findById" resultType="com.zhiji.gradeflow.entity.ClassGroup">
+        SELECT * FROM class_group WHERE id = #{id}
+    </select>
+
+    <select id="findByMajorAndName" resultType="com.zhiji.gradeflow.entity.ClassGroup">
+        SELECT * FROM class_group WHERE major_id = #{majorId} AND name = #{name}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO class_group (major_id, name, grade_year, created_at) VALUES (#{majorId}, #{name}, #{gradeYear}, CURRENT_TIMESTAMP)
+    </insert>
+
+    <update id="update">
+        UPDATE class_group SET major_id = #{majorId}, name = #{name}, grade_year = #{gradeYear} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">DELETE FROM class_group WHERE id = #{id}</delete>
+
+    <select id="countStudents" resultType="long">
+        SELECT COUNT(*) FROM student WHERE class_id = #{id}
+    </select>
+</mapper>

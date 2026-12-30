@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhiji.gradeflow.mapper.TeacherMapper">
+    <sql id="rowSelect">
+        SELECT t.id, t.user_id, t.teacher_no, t.name, t.title, t.department, t.phone, t.email,
+               t.status, u.enabled, t.created_at
+        FROM teacher t JOIN sys_user u ON u.id = t.user_id
+    </sql>
+
+    <sql id="pageWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (t.teacher_no LIKE CONCAT('%', #{keyword}, '%')
+                     OR t.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR t.title LIKE CONCAT('%', #{keyword}, '%')
+                     OR t.department LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="department != null and department != ''">AND t.department = #{department}</if>
+            <if test="status != null and status != ''">AND t.status = #{status}</if>
+        </where>
+    </sql>
+
+    <select id="findPage" resultType="com.zhiji.gradeflow.vo.TeacherRow">
+        <include refid="rowSelect"/>
+        <include refid="pageWhere"/>
+        ORDER BY t.id DESC LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM teacher t <include refid="pageWhere"/>
+    </select>
+
+    <select id="findRowById" resultType="com.zhiji.gradeflow.vo.TeacherRow">
+        <include refid="rowSelect"/> WHERE t.id = #{id}
+    </select>
+
+    <select id="findRowByUserId" resultType="com.zhiji.gradeflow.vo.TeacherRow">
+        <include refid="rowSelect"/> WHERE t.user_id = #{userId}
+    </select>
+
+    <select id="findById" resultType="com.zhiji.gradeflow.entity.Teacher">
+        SELECT * FROM teacher WHERE id = #{id}
+    </select>
+
+    <select id="findByUserId" resultType="com.zhiji.gradeflow.entity.Teacher">
+        SELECT * FROM teacher WHERE user_id = #{userId}
+    </select>
+
+    <select id="findByTeacherNo" resultType="com.zhiji.gradeflow.entity.Teacher">
+        SELECT * FROM teacher WHERE teacher_no = #{teacherNo}
+    </select>
+
+    <select id="findAllRows" resultType="com.zhiji.gradeflow.vo.TeacherRow">
+        <include refid="rowSelect"/> WHERE t.status = 'ACTIVE' ORDER BY t.name, t.teacher_no
+    </select>
+
+    <select id="findDepartments" resultType="string">
+        SELECT DISTINCT department FROM teacher
+        WHERE department IS NOT NULL AND department &lt;&gt; '' ORDER BY department
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO teacher (user_id, teacher_no, name, title, department, phone, email, status, created_at, updated_at)
+        VALUES (#{userId}, #{teacherNo}, #{name}, #{title}, #{department}, #{phone}, #{email}, #{status}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    </insert>
+
+    <update id="update">
+        UPDATE teacher SET teacher_no = #{teacherNo}, name = #{name}, title = #{title}, department = #{department},
+            phone = #{phone}, email = #{email}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE teacher SET status = #{status}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <update id="updateContact">
+        UPDATE teacher SET name = #{name}, phone = #{phone}, email = #{email}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+</mapper>

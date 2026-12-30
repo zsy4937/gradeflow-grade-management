@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhiji.gradeflow.mapper.CourseMapper">
+    <sql id="rowSelect">
+        SELECT c.id, c.code, c.name, c.credit, c.hours, c.category, c.department, c.description,
+               c.created_at, c.updated_at,
+               (SELECT COUNT(*) FROM offering o WHERE o.course_id = c.id) AS offering_count
+        FROM course c
+    </sql>
+
+    <sql id="pageWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.code LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.name LIKE CONCAT('%', #{keyword}, '%')
+                     OR c.department LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="category != null and category != ''">AND c.category = #{category}</if>
+        </where>
+    </sql>
+
+    <select id="findPage" resultType="com.zhiji.gradeflow.vo.CourseRow">
+        <include refid="rowSelect"/>
+        <include refid="pageWhere"/>
+        ORDER BY c.id DESC LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM course c <include refid="pageWhere"/>
+    </select>
+
+    <select id="findAllRows" resultType="com.zhiji.gradeflow.vo.CourseRow">
+        <include refid="rowSelect"/> ORDER BY c.code
+    </select>
+
+    <select id="findRowById" resultType="com.zhiji.gradeflow.vo.CourseRow">
+        <include refid="rowSelect"/> WHERE c.id = #{id}
+    </select>
+
+    <select id="findById" resultType="com.zhiji.gradeflow.entity.Course">
+        SELECT * FROM course WHERE id = #{id}
+    </select>
+
+    <select id="findByCode" resultType="com.zhiji.gradeflow.entity.Course">
+        SELECT * FROM course WHERE code = #{code}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO course (code, name, credit, hours, category, department, description, created_at, updated_at)
+        VALUES (#{code}, #{name}, #{credit}, #{hours}, #{category}, #{department}, #{description}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    </insert>
+
+    <update id="update">
+        UPDATE course SET code = #{code}, name = #{name}, credit = #{credit}, hours = #{hours}, category = #{category},
+            department = #{department}, description = #{description}, updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">DELETE FROM course WHERE id = #{id}</delete>
+
+    <select id="countOfferings" resultType="long">
+        SELECT COUNT(*) FROM offering WHERE course_id = #{id}
+    </select>
+</mapper>

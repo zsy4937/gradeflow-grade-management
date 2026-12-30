@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhiji.gradeflow.mapper.EnrollmentMapper">
+    <select id="findById" resultType="com.zhiji.gradeflow.entity.Enrollment">
+        SELECT * FROM enrollment WHERE id = #{id}
+    </select>
+
+    <select id="findByOfferingAndStudent" resultType="com.zhiji.gradeflow.entity.Enrollment">
+        SELECT * FROM enrollment WHERE offering_id = #{offeringId} AND student_id = #{studentId}
+    </select>
+
+    <select id="findStudentIdsByOffering" resultType="long">
+        SELECT student_id FROM enrollment WHERE offering_id = #{offeringId} ORDER BY student_id
+    </select>
+
+    <select id="countByOfferingId" resultType="int">
+        SELECT COUNT(*) FROM enrollment WHERE offering_id = #{offeringId}
+    </select>
+
+    <select id="countByOfferingAndStudent" resultType="int">
+        SELECT COUNT(*) FROM enrollment WHERE offering_id = #{offeringId} AND student_id = #{studentId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO enrollment (student_id, offering_id, created_at)
+        VALUES (#{studentId}, #{offeringId}, CURRENT_TIMESTAMP)
+    </insert>
+
+    <delete id="deleteByOfferingId">
+        DELETE FROM enrollment WHERE offering_id = #{offeringId}
+    </delete>
+
+    <select id="findDeletableDraftIdsByStudent" resultType="long">
+        SELECT e.id FROM enrollment e JOIN offering o ON o.id = e.offering_id
+        WHERE e.student_id = #{studentId} AND o.status = 'DRAFT'
+          AND NOT EXISTS (SELECT 1 FROM grades g WHERE g.enrollment_id = e.id)
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM enrollment WHERE id = #{id}
+    </delete>
+</mapper>
