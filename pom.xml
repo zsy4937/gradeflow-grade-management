@@ -9,7 +9,7 @@
     <version>1.0.0</version>
     <packaging>pom</packaging>
     <name>GradeFlow Workspace</name>
-    <description>知绩 GradeFlow：后端 Maven 聚合入口，前端为独立的 Vue 3 工程</description>
+    <description>大学生成绩管理系统：后端 Maven 聚合入口，前端为独立的 Vue 3 工程</description>
 
     <!--
       根 POM 只负责把 backend 作为 Maven 模块聚合，方便 IntelliJ IDEA 从项目根目录导入。

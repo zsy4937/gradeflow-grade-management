@@ -27,7 +27,7 @@ async function submit() {
 <template>
   <div class="auth-shell">
     <div class="auth-card" style="min-height:740px">
-      <section class="auth-art"><div class="auth-orbit"></div><div class="auth-logo"><span><AppIcon name="award" :size="24" /></span><div><strong>知绩</strong><small>GradeFlow</small></div></div><div class="auth-quote"><div class="kicker">NEW CHAPTER STARTS HERE</div><h1>在知绩，<br />开启你的<em>学术篇章</em>。</h1><p>完成学籍注册后，即可查询已发布的课程成绩，<br />追踪学分进度，看见自己的每一次进步。</p></div><div class="auth-stats"><div><strong>100%</strong><span>成绩数据可验证</span></div><div><strong>实时</strong><span>学业进展反馈</span></div></div></section>
+      <section class="auth-art"><div class="auth-orbit"></div><div class="auth-logo"><span><AppIcon name="award" :size="24" /></span><div><strong>大学生成绩管理系统</strong><small>GRADE MANAGEMENT</small></div></div><div class="auth-quote"><div class="kicker">NEW CHAPTER STARTS HERE</div><h1>开启你的<br /><em>大学学业篇章</em>。</h1><p>完成学籍注册后，即可查询已发布的课程成绩，<br />追踪学分进度，看见自己的每一次进步。</p></div><div class="auth-stats"><div><strong>100%</strong><span>成绩数据可验证</span></div><div><strong>实时</strong><span>学业进展反馈</span></div></div></section>
       <section class="auth-form" style="padding-top:34px;padding-bottom:32px"><router-link to="/login" class="auth-back"><AppIcon name="arrowLeft" :size="13" />已有账号？返回登录</router-link><div class="auth-heading" style="margin-bottom:19px"><div class="overline">STUDENT REGISTRATION</div><h2>创建学生账号</h2><p>请使用真实学籍信息注册，带 <span class="required">*</span> 为必填项。</p></div>
         <form @submit.prevent="submit" style="gap:13px">
           <div class="form-grid">

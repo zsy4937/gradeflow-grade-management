@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [switch]$NoBrowser
 )
@@ -27,7 +27,7 @@ function Test-DockerEngine {
 }
 
 Write-Host '============================================================' -ForegroundColor DarkCyan
-Write-Host '  知绩 GradeFlow - 从 IntelliJ IDEA 启动 Docker 版' -ForegroundColor Cyan
+Write-Host '  大学生成绩管理系统 - 从 IntelliJ IDEA 启动 Docker 版' -ForegroundColor Cyan
 Write-Host '============================================================' -ForegroundColor DarkCyan
 Write-Host "项目目录: $projectRoot"
 
@@ -72,7 +72,7 @@ if (-not $engineReady) {
 $dockerVersion = (& docker version --format '{{.Server.Version}}' 2>$null | Select-Object -First 1)
 Write-Host "[1/4] Docker Engine 已就绪，Server $dockerVersion" -ForegroundColor Green
 
-Write-Host '[2/4] 正在构建并启动知绩三容器（MySQL 8.4 / Spring Boot / Nginx+Vue）...' -ForegroundColor Yellow
+Write-Host '[2/4] 正在构建并启动大学生成绩管理系统三容器（MySQL 8.4 / Spring Boot / Nginx+Vue）...' -ForegroundColor Yellow
 $ErrorActionPreference = 'Continue'
 & docker compose --project-directory $projectRoot -f $composeFile up -d --build --remove-orphans
 $composeExit = $LASTEXITCODE

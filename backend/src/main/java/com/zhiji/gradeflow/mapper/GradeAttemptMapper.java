@@ -11,5 +11,8 @@ public interface GradeAttemptMapper {
 
     List<GradeAttemptView> findByOfferingId(@Param("offeringId") Long offeringId);
 
+    /** 管理端按当前页选课编号批量取补救尝试，避免逐行查询。 */
+    List<GradeAttemptView> findByEnrollmentIds(@Param("enrollmentIds") List<Long> enrollmentIds);
+
     int insert(GradeAttempt attempt);
 }

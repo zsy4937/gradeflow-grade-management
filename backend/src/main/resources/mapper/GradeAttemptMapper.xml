@@ -28,6 +28,13 @@
         ORDER BY a.enrollment_id, CASE WHEN a.attempt_type = 'MAKEUP' THEN 0 ELSE 1 END, a.attempt_no
     </select>
 
+    <select id="findByEnrollmentIds" resultType="com.zhiji.gradeflow.vo.GradeAttemptView">
+        <include refid="attemptSelect"/>
+        WHERE a.enrollment_id IN
+        <foreach collection="enrollmentIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY a.enrollment_id, CASE WHEN a.attempt_type = 'MAKEUP' THEN 0 ELSE 1 END, a.attempt_no
+    </select>
+
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO grade_attempt (enrollment_id, attempt_type, attempt_no, usual_score, exam_score,
                                    usual_weight, exam_weight, total_score, grade_point, entered_by, created_at)

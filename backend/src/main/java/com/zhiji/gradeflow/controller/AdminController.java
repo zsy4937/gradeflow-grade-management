@@ -15,10 +15,12 @@ import com.zhiji.gradeflow.dto.UnlockRequest;
 import com.zhiji.gradeflow.vo.AuditLogRow;
 import com.zhiji.gradeflow.entity.Semester;
 import com.zhiji.gradeflow.service.AcademicAdminService;
+import com.zhiji.gradeflow.service.AdminGradeService;
 import com.zhiji.gradeflow.service.DashboardService;
 import com.zhiji.gradeflow.service.StudentAdminService;
 import com.zhiji.gradeflow.service.TeacherAdminService;
 import com.zhiji.gradeflow.vo.AdminDashboard;
+import com.zhiji.gradeflow.vo.AdminGradePage;
 import com.zhiji.gradeflow.vo.ClassRow;
 import com.zhiji.gradeflow.vo.CourseRow;
 import com.zhiji.gradeflow.vo.MajorRow;
@@ -46,13 +48,16 @@ public class AdminController {
     private final StudentAdminService studentAdminService;
     private final TeacherAdminService teacherAdminService;
     private final AcademicAdminService academicAdminService;
+    private final AdminGradeService adminGradeService;
 
     public AdminController(DashboardService dashboardService, StudentAdminService studentAdminService,
-                           TeacherAdminService teacherAdminService, AcademicAdminService academicAdminService) {
+                           TeacherAdminService teacherAdminService, AcademicAdminService academicAdminService,
+                           AdminGradeService adminGradeService) {
         this.dashboardService = dashboardService;
         this.studentAdminService = studentAdminService;
         this.teacherAdminService = teacherAdminService;
         this.academicAdminService = academicAdminService;
+        this.adminGradeService = adminGradeService;
     }
 
     @GetMapping("/dashboard")
@@ -243,5 +248,18 @@ public class AdminController {
                                                           @RequestParam(defaultValue = "1") int page,
                                                           @RequestParam(defaultValue = "10") int size) {
         return ApiResponse.ok(academicAdminService.pageAuditLogs(keyword, action, page, size));
+    }
+
+    // ---------- 全校成绩只读查询 ----------
+    @GetMapping("/grades")
+    public ApiResponse<AdminGradePage> grades(@RequestParam(required = false) String keyword,
+                                               @RequestParam(required = false) Long semesterId,
+                                               @RequestParam(required = false) Long offeringId,
+                                               @RequestParam(required = false) String status,
+                                               @RequestParam(required = false) String standing,
+                                               @RequestParam(defaultValue = "1") int page,
+                                               @RequestParam(defaultValue = "15") int size) {
+        return ApiResponse.ok(adminGradeService.page(keyword, semesterId, offeringId, status,
+                standing, page, size));
     }
 }

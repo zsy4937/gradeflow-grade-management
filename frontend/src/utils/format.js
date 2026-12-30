@@ -28,7 +28,7 @@ export function formatShortDate(value) {
 }
 
 export function initials(name = '') {
-  return String(name).trim().slice(0, 1) || '知'
+  return String(name).trim().slice(0, 1) || '成'
 }
 
 export function scoreClass(score) {

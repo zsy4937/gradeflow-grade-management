@@ -20,6 +20,7 @@ const routes = [
       { path: 'admin/teachers', component: () => import('../views/admin/TeacherManage.vue'), meta: { roles: ['ADMIN'], title: '教师档案' } },
       { path: 'admin/academics', component: () => import('../views/admin/AcademicManage.vue'), meta: { roles: ['ADMIN'], title: '教学资源' } },
       { path: 'admin/offerings', component: () => import('../views/admin/OfferingManage.vue'), meta: { roles: ['ADMIN'], title: '教学班与成绩' } },
+      { path: 'admin/grades', component: () => import('../views/admin/GradeQuery.vue'), meta: { roles: ['ADMIN'], title: '全校成绩' } },
       { path: 'admin/audit', component: () => import('../views/admin/AuditLogView.vue'), meta: { roles: ['ADMIN'], title: '成绩审计' } },
       { path: 'teacher/dashboard', component: () => import('../views/teacher/TeacherDashboard.vue'), meta: { roles: ['TEACHER'], title: '教师工作台' } },
       { path: 'teacher/grades', component: () => import('../views/teacher/GradeEntry.vue'), meta: { roles: ['TEACHER'], title: '成绩录入' } },
@@ -32,7 +33,7 @@ const routes = [
 ]
 const router = createRouter({ history: createWebHistory(), routes, scrollBehavior: () => ({ top: 0 }) })
 router.beforeEach((to) => {
-  document.title = (to.meta.title ? to.meta.title + ' · ' : '') + '知绩 GradeFlow'
+  document.title = (to.meta.title ? to.meta.title + ' · ' : '') + '大学生成绩管理系统'
   if (to.meta.public) return auth.isLoggedIn && ['/login', '/register'].includes(to.path) ? auth.homePath() : true
   if (!auth.isLoggedIn) return { path: '/login', query: { redirect: to.fullPath } }
   if (to.meta.roles && !to.meta.roles.includes(auth.role)) return auth.homePath()

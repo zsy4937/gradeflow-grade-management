@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "知绩 GradeFlow · 大学生成绩管理系统 Vue 3 前端",
+  "description": "大学生成绩管理系统 Vue 3 前端",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",

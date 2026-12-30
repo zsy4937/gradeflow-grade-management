@@ -38,7 +38,7 @@ async function submit() {
     <div class="auth-card">
       <section class="auth-art">
         <div class="auth-orbit"></div>
-        <div class="auth-logo"><span><AppIcon name="award" :size="24" /></span><div><strong>知绩</strong><small>GradeFlow</small></div></div>
+        <div class="auth-logo"><span><AppIcon name="award" :size="24" /></span><div><strong>大学生成绩管理系统</strong><small>GRADE MANAGEMENT</small></div></div>
         <div class="auth-quote">
           <div class="kicker">ACADEMIC JOURNEY, CLEARLY</div>
           <h1>让每一次成长，<br />都<em>清晰可见</em>。</h1>
@@ -48,7 +48,7 @@ async function submit() {
       </section>
       <section class="auth-form">
         <router-link to="/login" class="auth-back"><AppIcon name="arrowLeft" :size="13" />返回登录</router-link>
-        <div class="auth-heading"><div class="overline">WELCOME BACK</div><h2>你好，欢迎回来</h2><p>登录知绩，继续你的教学与学习之旅。</p></div>
+        <div class="auth-heading"><div class="overline">WELCOME BACK</div><h2>你好，欢迎回来</h2><p>登录大学生成绩管理系统，继续你的教学与学习之旅。</p></div>
         <form @submit.prevent="submit">
           <div class="field"><label for="login-username">用户名 / 学号 / 工号</label><div class="input-wrap"><AppIcon name="user" :size="17" /><input id="login-username" v-model="form.username" class="input" autocomplete="username" placeholder="请输入您的账号" /></div></div>
           <div class="field"><label for="login-password">登录密码</label><div class="input-wrap"><AppIcon name="lock" :size="17" /><input id="login-password" v-model="form.password" class="input" :type="showPwd ? 'text' : 'password'" autocomplete="current-password" placeholder="请输入登录密码" /><button type="button" class="icon-btn input-icon-right auth-password-toggle" :aria-label="showPwd ? '隐藏密码' : '显示密码'" @click="showPwd = !showPwd"><AppIcon :name="showPwd ? 'eyeOff' : 'eye'" :size="17" /></button></div></div>
