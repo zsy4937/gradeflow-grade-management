@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record StudentGradeView(
+        Long enrollmentId,
         String courseCode,
         String courseName,
         BigDecimal credit,
@@ -16,6 +17,7 @@ public record StudentGradeView(
         BigDecimal totalScore,
         BigDecimal gradePoint,
         String level,
-        LocalDateTime updatedAt
+        LocalDateTime updatedAt,
+        GradeOutcome outcome
 ) {
 }

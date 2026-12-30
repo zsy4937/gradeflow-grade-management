@@ -35,8 +35,8 @@
         ORDER BY s.student_no
     </select>
 
-    <select id="findPublishedByStudent" resultType="com.zhiji.gradeflow.vo.StudentGradeView">
-        SELECT c.code AS course_code, c.name AS course_name, c.credit, c.category,
+    <select id="findPublishedByStudent" resultType="com.zhiji.gradeflow.vo.StudentGradeBase">
+        SELECT e.id AS enrollment_id, c.code AS course_code, c.name AS course_name, c.credit, c.category,
                t.name AS teacher_name, o.semester_id, s.name AS semester_name,
                g.usual_score, g.exam_score, g.total_score, g.grade_point,
                CASE WHEN g.total_score &gt;= 90 THEN '优秀'

@@ -22,7 +22,8 @@ const menus = computed(() => {
   ]
   if (role.value === 'TEACHER') return [
     { to: '/teacher/dashboard', label: '我的工作台', icon: 'home' },
-    { to: '/teacher/grades', label: '成绩录入', icon: 'clipboard' }
+    { to: '/teacher/grades', label: '成绩录入', icon: 'clipboard' },
+    { to: '/teacher/remedial', label: '补考重修', icon: 'refresh' }
   ]
   return [
     { to: '/student/dashboard', label: '学习概览', icon: 'home' },
@@ -30,7 +31,7 @@ const menus = computed(() => {
   ]
 })
 const roleTag = computed(() => ({ ADMIN: '管理端', TEACHER: '教师端', STUDENT: '学生端' }[role.value] || ''))
-const pageEyebrow = computed(() => ({ '/admin/dashboard': 'ADMIN CONSOLE', '/admin/students': 'STUDENT RECORDS', '/admin/teachers': 'FACULTY OFFICE', '/admin/academics': 'ACADEMIC RESOURCES', '/admin/offerings': 'COURSE OFFERINGS', '/admin/audit': 'GRADE AUDIT', '/teacher/dashboard': 'FACULTY DESK', '/teacher/grades': 'GRADE WORKSPACE', '/student/dashboard': 'STUDENT PORTAL', '/student/grades': 'TRANSCRIPT', '/profile': 'MY ACCOUNT' }[route.path] || 'GRADEFLOW'))
+const pageEyebrow = computed(() => ({ '/admin/dashboard': 'ADMIN CONSOLE', '/admin/students': 'STUDENT RECORDS', '/admin/teachers': 'FACULTY OFFICE', '/admin/academics': 'ACADEMIC RESOURCES', '/admin/offerings': 'COURSE OFFERINGS', '/admin/audit': 'GRADE AUDIT', '/teacher/dashboard': 'FACULTY DESK', '/teacher/grades': 'GRADE WORKSPACE', '/teacher/remedial': 'REMEDIAL LEARNING', '/student/dashboard': 'STUDENT PORTAL', '/student/grades': 'TRANSCRIPT', '/profile': 'MY ACCOUNT' }[route.path] || 'GRADEFLOW'))
 
 async function logout() {
   loggingOut.value = true

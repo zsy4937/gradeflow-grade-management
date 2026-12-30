@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhiji.gradeflow.mapper.GradeAttemptMapper">
+    <sql id="attemptSelect">
+        SELECT a.id, a.enrollment_id, a.attempt_type, a.attempt_no,
+               a.usual_score, a.exam_score, a.usual_weight, a.exam_weight,
+               a.total_score, a.grade_point,
+               CASE WHEN a.total_score &gt;= 90 THEN '优秀'
+                    WHEN a.total_score &gt;= 80 THEN '良好'
+                    WHEN a.total_score &gt;= 70 THEN '中等'
+                    WHEN a.total_score &gt;= 60 THEN '及格'
+                    ELSE '不及格' END AS level,
+               a.entered_by, u.real_name AS operator_name, a.created_at
+        FROM grade_attempt a
+        JOIN sys_user u ON u.id = a.entered_by
+    </sql>
+
+    <select id="findByEnrollmentId" resultType="com.zhiji.gradeflow.vo.GradeAttemptView">
+        <include refid="attemptSelect"/>
+        WHERE a.enrollment_id = #{enrollmentId}
+        ORDER BY CASE WHEN a.attempt_type = 'MAKEUP' THEN 0 ELSE 1 END, a.attempt_no
+    </select>
+
+    <select id="findByOfferingId" resultType="com.zhiji.gradeflow.vo.GradeAttemptView">
+        <include refid="attemptSelect"/>
+        JOIN enrollment e ON e.id = a.enrollment_id
+        WHERE e.offering_id = #{offeringId}
+        ORDER BY a.enrollment_id, CASE WHEN a.attempt_type = 'MAKEUP' THEN 0 ELSE 1 END, a.attempt_no
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO grade_attempt (enrollment_id, attempt_type, attempt_no, usual_score, exam_score,
+                                   usual_weight, exam_weight, total_score, grade_point, entered_by, created_at)
+        VALUES (#{enrollmentId}, #{attemptType}, #{attemptNo}, #{usualScore}, #{examScore},
+                #{usualWeight}, #{examWeight}, #{totalScore}, #{gradePoint}, #{enteredBy}, #{createdAt})
+    </insert>
+</mapper>

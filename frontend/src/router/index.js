@@ -23,6 +23,7 @@ const routes = [
       { path: 'admin/audit', component: () => import('../views/admin/AuditLogView.vue'), meta: { roles: ['ADMIN'], title: '成绩审计' } },
       { path: 'teacher/dashboard', component: () => import('../views/teacher/TeacherDashboard.vue'), meta: { roles: ['TEACHER'], title: '教师工作台' } },
       { path: 'teacher/grades', component: () => import('../views/teacher/GradeEntry.vue'), meta: { roles: ['TEACHER'], title: '成绩录入' } },
+      { path: 'teacher/remedial', component: () => import('../views/teacher/RemedialManage.vue'), meta: { roles: ['TEACHER'], title: '补考重修' } },
       { path: 'student/dashboard', component: () => import('../views/student/StudentDashboard.vue'), meta: { roles: ['STUDENT'], title: '学习概览' } },
       { path: 'student/grades', component: () => import('../views/student/StudentGrades.vue'), meta: { roles: ['STUDENT'], title: '我的成绩单' } }
     ]

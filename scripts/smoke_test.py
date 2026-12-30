@@ -108,7 +108,7 @@ check(dashboard["pendingStudentCount"] == 3 and len(dashboard["distribution"]) =
 stats = {}
 for path, total in [("/api/admin/students?page=1&size=10", 195), ("/api/admin/teachers?page=1&size=10", 13),
                     ("/api/admin/offerings?page=1&size=10", 52), ("/api/admin/courses?page=1&size=10", 23),
-                    ("/api/admin/audit-logs?page=1&size=10", 42)]:
+                    ("/api/admin/audit-logs?page=1&size=10", 49)]:
     page = ok("GET", path, token=admin, label="分页查询 " + path.split("?")[0])
     check(page["total"] == total and len(page["items"]) <= 10, f"分页 total={total}", str(page.get("total")))
     stats[path] = page

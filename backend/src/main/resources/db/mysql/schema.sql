@@ -1,5 +1,6 @@
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS grade_audit_log;
+DROP TABLE IF EXISTS grade_attempt;
 DROP TABLE IF EXISTS grades;
 DROP TABLE IF EXISTS enrollment;
 DROP TABLE IF EXISTS offering_class;
@@ -157,6 +158,37 @@ CREATE TABLE grades (
     CONSTRAINT ck_grade_total CHECK (total_score BETWEEN 0 AND 100)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 补考、重修是在初修成绩之外追加的独立考核历史。
+-- 补考无平时分，仅按考试成绩的100%计分；重修应按课程教学班权重重新完成全过程考核。
+CREATE TABLE grade_attempt (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    enrollment_id BIGINT NOT NULL,
+    attempt_type VARCHAR(20) NOT NULL,
+    attempt_no INT NOT NULL,
+    usual_score DECIMAL(5,2),
+    exam_score DECIMAL(5,2) NOT NULL,
+    usual_weight DECIMAL(5,2) NOT NULL,
+    exam_weight DECIMAL(5,2) NOT NULL,
+    total_score DECIMAL(5,2) NOT NULL,
+    grade_point DECIMAL(3,2) NOT NULL,
+    entered_by BIGINT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_grade_attempt UNIQUE (enrollment_id, attempt_type, attempt_no),
+    CONSTRAINT fk_attempt_enrollment FOREIGN KEY (enrollment_id) REFERENCES enrollment(id) ON DELETE CASCADE,
+    CONSTRAINT fk_attempt_entered_by FOREIGN KEY (entered_by) REFERENCES sys_user(id),
+    CONSTRAINT ck_attempt_type CHECK (attempt_type IN ('MAKEUP', 'RETAKE')),
+    CONSTRAINT ck_attempt_no CHECK (attempt_no >= 1 AND (attempt_type <> 'MAKEUP' OR attempt_no = 1)),
+    CONSTRAINT ck_attempt_exam CHECK (exam_score BETWEEN 0 AND 100),
+    CONSTRAINT ck_attempt_total CHECK (total_score BETWEEN 0 AND 100),
+    CONSTRAINT ck_attempt_mode CHECK (
+        (attempt_type = 'MAKEUP' AND usual_score IS NULL AND usual_weight = 0 AND exam_weight = 100)
+        OR
+        (attempt_type = 'RETAKE' AND usual_score IS NOT NULL AND usual_score BETWEEN 0 AND 100
+            AND usual_weight BETWEEN 0 AND 100 AND exam_weight BETWEEN 0 AND 100
+            AND usual_weight + exam_weight = 100)
+    )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE grade_audit_log (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     grade_id BIGINT NULL,
@@ -170,7 +202,7 @@ CREATE TABLE grade_audit_log (
     CONSTRAINT fk_audit_grade FOREIGN KEY (grade_id) REFERENCES grades(id) ON DELETE SET NULL,
     CONSTRAINT fk_audit_offering FOREIGN KEY (offering_id) REFERENCES offering(id) ON DELETE CASCADE,
     CONSTRAINT fk_audit_operator FOREIGN KEY (operator_id) REFERENCES sys_user(id),
-    CONSTRAINT ck_audit_action CHECK (action IN ('UPDATE', 'PUBLISH', 'UNLOCK', 'WEIGHT'))
+    CONSTRAINT ck_audit_action CHECK (action IN ('UPDATE', 'PUBLISH', 'UNLOCK', 'WEIGHT', 'MAKEUP', 'RETAKE'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE INDEX idx_student_class ON student(class_id);
@@ -180,5 +212,7 @@ CREATE INDEX idx_offering_semester ON offering(semester_id);
 CREATE INDEX idx_offering_teacher ON offering(teacher_id);
 CREATE INDEX idx_offering_course ON offering(course_id);
 CREATE INDEX idx_enrollment_offering ON enrollment(offering_id);
+CREATE INDEX idx_attempt_enrollment ON grade_attempt(enrollment_id);
+CREATE INDEX idx_attempt_entered_by ON grade_attempt(entered_by);
 CREATE INDEX idx_audit_offering ON grade_audit_log(offering_id);
 CREATE INDEX idx_audit_operator ON grade_audit_log(operator_id);

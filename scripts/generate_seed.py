@@ -327,7 +327,7 @@ for sid in active_ids:
 rng_ability = random.Random(20261229)
 abilities = {sid: max(48.0, min(96.0, rng_ability.gauss(77.0, 9.5))) for sid in active_ids}
 
-offering_rows, offering_class_rows, enrollment_rows, grade_rows, audit_rows = [], [], [], [], []
+offering_rows, offering_class_rows, enrollment_rows, grade_rows, audit_rows, attempt_rows = [], [], [], [], [], []
 offering_id = 0
 enrollment_id = 0
 grade_id = 0
@@ -429,6 +429,58 @@ for plan in plans:
                            "学生复核反馈实验成绩登记有误，教务管理员审核后临时解锁更正。", 1,
                            datetime(2026, 12, 15, 9, 0)))
 
+# 补考、重修演示数据：只在已发布的初修不及格记录上追加，绝不改动 grades 中的原始分。
+# 覆盖待补考、补考通过、补考未通过待重修、重修通过、多次重修仍未通过五种真实状态。
+grade_by_enrollment = {row[1]: row for row in grade_rows}
+offering_by_enrollment = {row[0]: row[2] for row in enrollment_rows}
+
+
+def add_remedial(eid: int, kind: str, no: int, usual, exam, usual_weight: str, exam_weight: str,
+                 when: datetime, reason: str):
+    """按统一规则生成一条历史考核记录，并由该次成绩派生审计。"""
+    offering = offering_by_enrollment[eid]
+    initial = grade_by_enrollment[eid]
+    operator = initial[6]
+    prior = [row for row in attempt_rows if row[0] == eid]
+    previous = initial[4] if not prior else prior[-1][7]
+    u = None if usual is None else Decimal(str(usual))
+    e = Decimal(str(exam))
+    uw, ew = Decimal(usual_weight), Decimal(exam_weight)
+    total = (Decimal("0") if u is None else u * uw / 100) + e * ew / 100
+    total = total.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    gp = grade_point(total)
+    attempt_rows.append((eid, kind, no, None if u is None else f"{u:.2f}", f"{e:.2f}",
+                         f"{uw:.2f}", f"{ew:.2f}", f"{total:.2f}", str(gp), operator, when))
+    audit_rows.append((0, initial[0], offering, kind, previous, f"{total:.2f}", reason, operator, when))
+
+
+def compact(value: str) -> str:
+    return format(Decimal(value).normalize(), "f")
+
+
+# 2024-2025-1 Web前端开发（苏婉清）：初修总评55.6 → 补考72.0通过，按实际成绩记入GPA。
+add_remedial(219, "MAKEUP", 1, None, "72.0", "0", "100", datetime(2025, 3, 8, 10, 0),
+             "补考不设平时分，考试成绩占100%：初修总评 55.6 分，补考成绩 72.0 分，补考通过。")
+
+# 2024-2025-2 数据结构（陈思远）：李乐瑶初修57.0 → 补考55.0未通过 → 第1次重修47.0仍未通过，需继续重修。
+add_remedial(390, "MAKEUP", 1, None, "55.0", "0", "100", datetime(2025, 9, 8, 9, 30),
+             "补考不设平时分，考试成绩占100%：初修总评 57.0 分，补考成绩 55.0 分，补考未达到60分，须重修。")
+add_remedial(390, "RETAKE", 1, "50.0", "45.0", "40", "60", datetime(2026, 3, 18, 14, 0),
+             "第1次重修，按教学班比例平时40% / 期末60%核算：平时 50.0 分、期末 45.0 分，总评 47.0 分，重修未达到60分，仍需继续重修。")
+
+# 2024-2025-2 数据结构（陈思远）：同一原始成绩57.0，未登记补考时为待补考；陈知夏留作待补考样例。
+# 2025-2026-1 程序设计基础（陈思远）：三个原始不及格学生覆盖待补考、补考通过、补考失败后重修通过。
+add_remedial(470, "MAKEUP", 1, None, "76.5", "0", "100", datetime(2026, 3, 6, 10, 0),
+             "补考不设平时分，考试成绩占100%：初修总评 58.0 分，补考成绩 76.5 分，补考通过。")
+add_remedial(471, "MAKEUP", 1, None, "46.0", "0", "100", datetime(2026, 3, 6, 10, 10),
+             "补考不设平时分，考试成绩占100%：初修总评 49.8 分，补考成绩 46.0 分，补考未达到60分，须重修。")
+add_remedial(471, "RETAKE", 1, "80.0", "54.0", "40", "60", datetime(2026, 9, 10, 15, 0),
+             "第1次重修，按教学班比例平时40% / 期末60%核算：平时 80.0 分、期末 54.0 分，总评 64.4 分，重修通过。")
+
+# 2025-2026-1 计算机网络（林若溪）：林博文初修59.4 → 补考52.5未通过，当前待重修。
+add_remedial(706, "MAKEUP", 1, None, "52.5", "0", "100", datetime(2026, 3, 4, 9, 0),
+             "补考不设平时分，考试成绩占100%：初修总评 59.4 分，补考成绩 52.5 分，补考未达到60分，须重修。")
+
 # 审计日志按时间重排并赋予连续 ID，保持文件易读
 audit_rows.sort(key=lambda row: (row[-1], row[2], row[3]))
 audit_rows = [(i + 1,) + row[1:] for i, row in enumerate(audit_rows)]
@@ -439,6 +491,9 @@ insert("offering_class", ["offering_id", "class_id"], offering_class_rows)
 insert("enrollment", ["id", "student_id", "offering_id", "created_at"], enrollment_rows)
 insert("grades", ["id", "enrollment_id", "usual_score", "exam_score", "total_score", "grade_point", "entered_by",
                   "entered_at", "updated_at"], grade_rows)
+insert("grade_attempt", ["enrollment_id", "attempt_type", "attempt_no", "usual_score", "exam_score",
+                         "usual_weight", "exam_weight", "total_score", "grade_point", "entered_by", "created_at"],
+       attempt_rows)
 insert("grade_audit_log", ["id", "grade_id", "offering_id", "action", "old_score", "new_score", "reason", "operator_id",
                            "created_at"], audit_rows, chunk=40)
 
@@ -449,4 +504,4 @@ print(f"Generated {OUT}")
 print(f"users={len(user_rows)} majors={len(majors)} classes={len(classes)} students={len(students)} "
       f"teachers={len(teacher_data)} semesters={len(semesters)} courses={len(courses)}")
 print(f"offerings={len(offering_rows)} offering_classes={len(offering_class_rows)} enrollments={len(enrollment_rows)} "
-      f"grades={len(grade_rows)} audit_logs={len(audit_rows)}")
+      f"grades={len(grade_rows)} attempts={len(attempt_rows)} audit_logs={len(audit_rows)}")
